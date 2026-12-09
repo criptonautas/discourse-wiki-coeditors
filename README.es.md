@@ -53,7 +53,7 @@ todos los idiomas.
   repartidos en muchas categorías pueden cubrirse con una sola etiqueta. Sin ninguna de las dos
   configuradas, cualquier post wiki califica.
 - Lee `/posts/{id}/revisions/latest.json` para obtener el rango de revisiones y luego
-  pide cada revisión de ese rango en paralelo. Las revisiones ocultadas por el staff
+  pide en paralelo las `max_revisions` más recientes de ese rango. Las revisiones ocultadas por el staff
   dejan huecos que dan 404; se descartan.
 - Lista a cada editor una vez como un avatar que enlaza a su perfil, **ordenado por
   número de revisiones**, de más a menos. Quienes empatan en ediciones conservan

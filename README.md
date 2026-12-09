@@ -54,7 +54,7 @@ every language.
   scattered across many categories can be covered by one tag. With neither
   set, every wiki post qualifies.
 - Reads `/posts/{id}/revisions/latest.json` for the revision range, then
-  fetches each revision in that range in parallel. Revisions hidden by staff
+  fetches the most recent `max_revisions` of that range in parallel. Revisions hidden by staff
   leave gaps that 404; those are dropped.
 - Lists each editor once as an avatar linking to their profile, **ranked by
   how many revisions they made**, most first. People tied on edit count keep
