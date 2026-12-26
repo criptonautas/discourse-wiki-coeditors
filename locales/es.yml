@@ -1,6 +1,6 @@
 es:
   theme_metadata:
-    description: "Acredita a todas las personas que editaron un post wiki, listadas debajo del propio post."
+    description: "Acredita a todas las personas que editaron un post wiki, listadas debajo del propio post, en las categorías o etiquetas que elijas. El núcleo solo muestra editores en categorías de Documentation con modo simple."
     settings:
       target_categories: "Categorías cuyos posts wiki muestran la lista de coeditores. Se combina con las etiquetas de abajo como unión."
       target_tags: "Etiquetas cuyos posts wiki muestran la lista de coeditores, en cualquier categoría. Si no se configura ninguna categoría ni etiqueta, se muestra en todos los posts wiki."

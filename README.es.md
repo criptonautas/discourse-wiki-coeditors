@@ -9,12 +9,35 @@ Da crédito a todas las personas que editaron un post wiki, en una lista bajo el
 > Coeditado por first_editor, second_editor
 
 Creado porque Discourse registra cada edición wiki en `post_revisions` pero nunca
-muestra a los colaboradores como lista: [una petición abierta desde
+muestra a los colaboradores como lista en los wikis comunes: [una petición abierta desde
 2015](https://meta.discourse.org/t/list-of-wiki-editors/26364). Los borradores compartidos
 (Shared Drafts) no son una alternativa: publicar un borrador compartido **borra el historial
 de ediciones del primer post** y deja al creador original como único autor.
 
 ![Coeditado por, bajo un post wiki](docs/screenshots/coauthors.png)
+
+## En qué se diferencia del núcleo
+
+Desde diciembre de 2026 ([#48523](https://github.com/discourse/discourse/pull/48523)), el
+plugin Documentation, incluido en Discourse, muestra quién editó el primer post de un tema,
+pero solo en categorías de documentación con **modo simple** (*simple mode*), una función
+experimental desactivada por defecto. Este componente cubre los wikis de todo el resto del foro.
+
+| | Núcleo (modo simple de Documentation) | Wiki Co-editors |
+| --- | --- | --- |
+| Dónde | Primer post en categorías de documentación, sea wiki o no | Primer post de cualquier wiki, por categoría o etiqueta |
+| Ubicación | Línea sobre el post | Debajo del post |
+| Orden | Última edición primero | Más ediciones primero, con el número de cada persona |
+| Autor del post | Aparece | No aparece |
+| Exclusión de usuarios | Solo `system` | `system`, `discobot` y `excluded_users` |
+| Texto | Fijo | `label`, y `label_overrides` por categoría |
+| Historial leído | Completo, con hasta 25 editores en la lista | Hasta las últimas 40 revisiones |
+| Peticiones extra | Ninguna | Una por revisión leída, más una |
+
+Donde el núcleo envía su lista, este componente la usa en lugar de hacer peticiones. Ahí
+el orden es el del núcleo y no se muestra el número de ediciones; el resto de la columna
+derecha se mantiene. En esos posts aparecen las dos listas: si te basta con la del núcleo,
+deja esas categorías fuera de `target_categories` y `target_tags`.
 
 ## Instalación
 
@@ -52,7 +75,9 @@ todos los idiomas.
   estar en una categoría listada *o* por llevar una etiqueta listada, así que los temas wiki
   repartidos en muchas categorías pueden cubrirse con una sola etiqueta. Sin ninguna de las dos
   configuradas, cualquier post wiki califica.
-- Lee `/posts/{id}/revisions/latest.json` para obtener el rango de revisiones y luego
+- Usa los editores que el núcleo ya envía con el post, donde lo hace (ver
+  [En qué se diferencia del núcleo](#en-qué-se-diferencia-del-núcleo)). Si no,
+  lee `/posts/{id}/revisions/latest.json` para obtener el rango de revisiones y luego
   pide en paralelo las `max_revisions` más recientes de ese rango. Las revisiones ocultadas por el staff
   dejan huecos que dan 404; se descartan.
 - Lista a cada editor una vez como un avatar que enlaza a su perfil, **ordenado por
@@ -103,7 +128,7 @@ y Discourse lo gestiona en todas partes a la vez.
 
 ### Límites conocidos
 
-- Una petición por revisión, cada una calculando un diff en el servidor que se
+- Fuera del modo simple de Documentation, una petición por revisión, cada una calculando un diff en el servidor que se
   descarta. Solo se leen las revisiones más recientes (`max_revisions`, 20 por defecto),
   así la lista reconoce a quien mantiene el wiki al día; en un post muy editado, los
   primeros editores quedan fuera. El tope es 40 porque Discourse bloquea por defecto la

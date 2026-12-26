@@ -9,12 +9,35 @@ Credits everyone who edited a wiki post, listed under the post itself:
 > Co-edited by first_editor, second_editor
 
 Built because Discourse records every wiki edit in `post_revisions` but never
-surfaces the contributors as a list — [a feature request open since
+surfaces the contributors as a list on ordinary wikis — [a feature request open since
 2015](https://meta.discourse.org/t/list-of-wiki-editors/26364). Shared Drafts
 is not an alternative: publishing a shared draft **deletes the first post's
 edit history** and keeps the original creator as the sole author.
 
 ![Co-edited by, under a wiki post](docs/screenshots/coauthors.png)
+
+## How it differs from core
+
+Since December 2026 ([#48523](https://github.com/discourse/discourse/pull/48523)),
+the bundled Documentation plugin shows who edited a topic's first post, but only in
+documentation categories using **simple mode**, an experimental feature that is off
+by default. This component covers wikis everywhere else.
+
+| | Core (Documentation simple mode) | Wiki Co-editors |
+| --- | --- | --- |
+| Where | First post in documentation categories, wiki or not | First post of any wiki, by category or tag |
+| Placement | Byline above the post | Under the post |
+| Order | Latest edit first | Most edits first, with each person's count |
+| Post's author | Listed | Left out |
+| Excluding users | Only `system` | `system`, `discobot` and `excluded_users` |
+| Wording | Fixed | `label`, and `label_overrides` per category |
+| History read | All of it, listing up to 25 editors | Up to the latest 40 revisions |
+| Extra requests | None | One per revision read, plus one |
+
+Where core sends its list, this component uses it instead of making requests. There,
+the order is core's and edit counts aren't shown; everything else in the right-hand
+column still applies. Both lists show on those posts, so leave those categories out of
+`target_categories` and `target_tags` if core's byline is enough.
 
 ## Install
 
@@ -53,7 +76,9 @@ every language.
   sitting in a listed category *or* by carrying a listed tag, so wiki topics
   scattered across many categories can be covered by one tag. With neither
   set, every wiki post qualifies.
-- Reads `/posts/{id}/revisions/latest.json` for the revision range, then
+- Uses the editors core already sent with the post, where it does (see
+  [How it differs from core](#how-it-differs-from-core)). Otherwise it
+  reads `/posts/{id}/revisions/latest.json` for the revision range, then
   fetches the most recent `max_revisions` of that range in parallel. Revisions hidden by staff
   leave gaps that 404; those are dropped.
 - Lists each editor once as an avatar linking to their profile, **ranked by
@@ -104,7 +129,7 @@ and Discourse handles it everywhere at once.
 
 ### Known limits
 
-- One request per revision, each computing a server-side diff that is thrown
+- Outside Documentation simple mode, one request per revision, each computing a server-side diff that is thrown
   away. Only the most recent revisions are read (`max_revisions`, 20 by default),
   so the list credits who keeps the wiki current; earlier editors of a heavily
   edited post drop off. The cap is 40 because Discourse blocks a visitor's IP

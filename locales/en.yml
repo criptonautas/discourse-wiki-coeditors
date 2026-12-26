@@ -1,6 +1,6 @@
 en:
   theme_metadata:
-    description: "Credits everyone who edited a wiki post, listed under the post itself."
+    description: "Credits everyone who edited a wiki post, listed under the post itself, in any category or tag you choose. Core only shows editors in Documentation categories using simple mode."
     settings:
       target_categories: "Categories whose wiki posts show the co-editor list. Combined with the tags below as a union."
       target_tags: "Tags whose wiki posts show the co-editor list, in any category. With no categories and no tags set, every wiki post shows it."

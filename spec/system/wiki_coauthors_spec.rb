@@ -230,6 +230,27 @@ RSpec.describe "Wiki co-authors" do
     expect(listed_coauthors).to eq(%w[first_editor])
   end
 
+  # Core orders by latest edit and this component by edit count, so the order
+  # tells which source was used.
+  it "uses the editors core sends in Documentation simple mode" do
+    skip "core has no doc_editors" if !PostSerializer.method_defined?(:doc_editors)
+
+    SiteSetting.documentation_enabled = true
+    SiteSetting.documentation_simple_mode = true
+    target_category.custom_fields["doc_categories_documentation"] = true
+    target_category.save_custom_fields
+    component.update_setting(:excluded_users, "excluded_editor")
+    component.save!
+    excluded = Fabricate(:user, username: "excluded_editor")
+    post =
+      wiki_post_in(target_category, editors: [first_editor, first_editor, excluded, second_editor])
+
+    visit_post(post)
+
+    expect(page).to have_css(".wiki-coauthors")
+    expect(listed_coauthors).to eq(%w[second_editor first_editor])
+  end
+
   it "credits anonymous visitors too, without the public edit history setting" do
     SiteSetting.edit_history_visible_to_public = false
     post = wiki_post_in(target_category, editors: [first_editor])

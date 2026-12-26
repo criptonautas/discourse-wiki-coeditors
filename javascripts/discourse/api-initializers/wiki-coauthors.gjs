@@ -51,9 +51,36 @@ const parseIds = (value) =>
     .filter(Boolean)
     .map((id) => parseInt(id, 10));
 
+// Skipped outright: the post's own author (nobody co-authors their own post),
+// core's automated users and the excluded usernames. Other bots go through
+// `excluded_users`.
+const skippedUsers = (post) =>
+  new Set([
+    (post.username || "").toLowerCase(),
+    ...AUTOMATED_USERS,
+    ...excludedUsers,
+  ]);
+
+// Core sends `doc_editors` with the post in Documentation categories that use
+// simple mode, so there it costs no requests. It is ordered by latest edit and
+// carries neither edit counts nor anyone past the 25 most recent editors.
+const editorsFromCore = (post) =>
+  post.doc_editors.users
+    .filter((user) => !skippedUsers(post).has(user.username.toLowerCase()))
+    .map((user) => ({
+      username: user.username,
+      title: user.username,
+      displayUsername: user.username,
+      avatarUrl: avatarUrl(user.avatar_template, AVATAR_SIZE),
+    }));
+
 // Revision numbers start at 2 and have gaps wherever staff hid a revision.
 // Those gaps 404, which `allSettled` drops.
 async function fetchEditors(post) {
+  if (post.doc_editors?.users) {
+    return editorsFromCore(post);
+  }
+
   const latest = await Post.loadRevision(post.id, "latest");
 
   const numbers = [];
@@ -75,15 +102,8 @@ async function fetchEditors(post) {
     .concat(latest)
     .sort((a, b) => a.current_revision - b.current_revision);
 
-  // Skipped outright: the post's own author (nobody co-authors their own post),
-  // core's automated users and the excluded usernames. The revision serializer
-  // has no user id, so other bots go through `excluded_users`. `username` is
-  // already lowercased by the serializer.
-  const skip = new Set([
-    (post.username || "").toLowerCase(),
-    ...AUTOMATED_USERS,
-    ...excludedUsers,
-  ]);
+  // The revision serializer already lowercases `username`.
+  const skip = skippedUsers(post);
 
   const counts = new Map();
 
@@ -112,6 +132,7 @@ async function fetchEditors(post) {
     .sort((a, b) => b.edits - a.edits)
     .map((editor) => ({
       ...editor,
+      title: `${editor.displayUsername} (${editor.edits})`,
       // 30px: a quarter up from core's "small" (24). A raw number is fine here
       // — `avatarUrl` runs it through `getRawAvatarSize`, which scales for the
       // device pixel ratio and snaps to a size the site actually serves.
@@ -133,7 +154,7 @@ const CoauthorAvatar = <template>
   <li class="wiki-coauthors__item">
     <DUserLink
       class="wiki-coauthors__user"
-      title="{{@editor.displayUsername}} ({{@editor.edits}})"
+      title={{@editor.title}}
       @username={{@editor.username}}
     >
       <img
